@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "epickilleffects",
+  "version": "1.0.0",
+  "name": "Epic Kill Effects",
+  "description": "Client-side mod that triggers custom animations and sounds when a nearby entity dies: Vertical Split, Falling Piano or UFO Abduction.",
+  "authors": ["EnderDevelopment"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["com.enderdev.epickilleffects.EpicKillEffectsClient"],
+    "modmenu": ["com.enderdev.epickilleffects.config.ModMenuIntegration"]
+  },
+  "mixins": [],
+  "depends": {
+    "fabric-api": "*",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "modmenu": ">=15.0.0"
+  }
+}

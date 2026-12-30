@@ -1,0 +1,12 @@
+{
+  "key.epickilleffects.open_config": "Open Epic Kill Effects config",
+  "epickilleffects.config.title": "Epic Kill Effects",
+  "epickilleffects.config.effect": "Death effect",
+  "epickilleffects.config.radius": "Trigger radius: %s blocks",
+  "epickilleffects.config.sounds": "Sounds",
+  "epickilleffects.config.particles": "Particles",
+  "epickilleffects.effect.none": "None",
+  "epickilleffects.effect.vertical_split": "Vertical Split",
+  "epickilleffects.effect.falling_piano": "Falling Piano",
+  "epickilleffects.effect.ufo_abduction": "UFO Abduction"
+}
