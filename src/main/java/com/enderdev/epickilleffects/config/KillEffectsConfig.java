@@ -14,7 +14,7 @@ import java.util.Properties;
 
 /** Config with persistence and a Mod Menu settings screen. */
 public class KillEffectsConfig {
-    public enum Effect { NONE, VERTICAL_SPLIT, FALLING_PIANO, UFO_ABDUCTION }
+    public enum Effect { NONE, VERTICAL_SPLIT, FALLING_PIANO, UFO_ABDUCTION, SHADOW_PHANTOM }
 
     public static Effect effect = Effect.VERTICAL_SPLIT;
     public static boolean soundsEnabled = true;
