@@ -91,8 +91,7 @@ private static List<Display.BlockDisplay> spawnDetailedHumanoid(ClientLevel leve
     list.add(spawnPart(level, pos, pants, new Vector3f(-0.24f * s, 0.16f * s, -0.12f * s), new Vector3f(0.23f * s, 0.56f * s, 0.24f * s)));
     list.add(spawnPart(level, pos, pants, new Vector3f(0.01f * s, 0.16f * s, -0.12f * s), new Vector3f(0.23f * s, 0.56f * s, 0.24f * s)));
     list.add(spawnPart(level, pos, jacket, new Vector3f(-0.25f * s, 0.72f * s, -0.13f * s), new Vector3f(0.50f * s, 0.72f * s, 0.26f * s)));
-    list.add(spawnPart(level, pos, jacket, new Vector3f(-0.48f * s, 0.92f * s, -0.12f * s), new Vector3f(0.22f * s, 0.
-52f * s, 0.24f * s)));
+    list.add(spawnPart(level, pos, jacket, new Vector3f(-0.48f * s, 0.92f * s, -0.12f * s), new Vector3f(0.22f * s, 0.52f * s, 0.24f * s)));
     list.add(spawnPart(level, pos, jacket, new Vector3f(0.26f * s, 0.92f * s, -0.12f * s), new Vector3f(0.22f * s, 0.52f * s, 0.24f * s)));
     list.add(spawnPart(level, pos, skin, new Vector3f(-0.48f * s, 0.72f * s, -0.12f * s), new Vector3f(0.22f * s, 0.20f * s, 0.24f * s)));
     list.add(spawnPart(level, pos, skin, new Vector3f(0.26f * s, 0.72f * s, -0.12f * s), new Vector3f(0.22f * s, 0.20f * s, 0.24f * s)));
@@ -318,8 +317,7 @@ level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.BEACON_ACTIVATE, SoundSour
 }
 }
 private void moveVictim(float vy, float s, Quaternionf rot) {
-updatePart(victim.get(0), new Vector3f(-0.24f * s, vy, -0.
-                                       13f * s), rot, new Vector3f(0.23f * s, 0.16f * s, 0.26f * s), 2);
+updatePart(victim.get(0), new Vector3f(-0.24f * s, vy, -0.13f * s), rot, new Vector3f(0.23f * s, 0.16f * s, 0.26f * s), 2);
 updatePart(victim.get(1), new Vector3f(0.01f * s, vy, -0.13f * s), rot, new Vector3f(0.23f * s, 0.16f * s, 0.26f * s), 2);
 updatePart(victim.get(2), new Vector3f(-0.24f * s, vy + 0.16f * s, -0.12f * s), rot, new Vector3f(0.23f * s, 0.56f * s, 0.24f * s), 2);
 updatePart(victim.get(3), new Vector3f(0.01f * s, vy + 0.16f * s, -0.12f * s), rot, new Vector3f(0.23f * s, 0.56f * s, 0.24f * s), 2);
