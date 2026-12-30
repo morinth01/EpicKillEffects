@@ -19,8 +19,7 @@ public final class ConfigKeybind {
         openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.epickilleffects.open_config",
                 GLFW.GLFW_KEY_K,
-                new KeyMapping.Category(EpicKillEffectsClient.id("main"))));
-
+                KeyMapping.Category.MISC));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openConfig.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
