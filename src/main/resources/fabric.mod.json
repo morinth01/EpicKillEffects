@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "name": "Epic Kill Effects",
   "description": "Client-side mod that triggers custom animations and sounds when a nearby entity dies: Vertical Split, Falling Piano or UFO Abduction.",
-  "authors": ["EnderDevelopment"],
+  "authors": ["morinth01"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "main": ["com.enderdev.epickilleffects.EpicKillEffectsClient"],
+    "client": ["com.enderdev.epickilleffects.EpicKillEffectsClient"],
     "modmenu": ["com.enderdev.epickilleffects.config.ModMenuIntegration"]
   },
   "mixins": [],
