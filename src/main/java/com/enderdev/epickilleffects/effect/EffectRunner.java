@@ -78,7 +78,7 @@ private static Display.BlockDisplay spawnBlock(ClientLevel level, Vec3 pos, Bloc
 }
 
 private static void movePart(Display.BlockDisplay bd, Vector3f offset, Quaternionf rot, Vector3f scale) {
-    bd.setTransformationInterpolationStartDeltaTicks(0);
+    bd.setTransformationInterpolationDelay(0);
     bd.setTransformationInterpolationDuration(2);
     bd.setTransformation(new Transformation(offset, rot, scale, new Quaternionf()));
 }
