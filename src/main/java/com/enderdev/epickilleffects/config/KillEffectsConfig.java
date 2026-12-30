@@ -66,11 +66,12 @@ public class KillEffectsConfig {
         protected void init() {
             int w = 200, cx = this.width / 2 - w / 2, y = 40;
 
-            addRenderableWidget(CycleButton.<Effect>builder(e -> Component.translatable("epickilleffects.effect." + e.name().toLowerCase()), Effect.values())
-                    .displayOnlyValue()
-                    .withInitialValue(effect)
-                    .create(cx, y, w, 20, Component.translatable("epickilleffects.config.effect"),
-                            (btn, val) -> { effect = val; save(); }));
+           addRenderableWidget(CycleButton.<Effect>builder(e -> Component.translatable("epickilleffects.effect." + e.name().toLowerCase()), () -> effect)
+            .withValues(Effect.values())
+            .displayOnlyValue()
+            .create(cx, y, w, 20, Component.translatable("epickilleffects.config.effect"),
+                    (btn, val) -> { effect = val; save(); }));
+
 
             addRenderableWidget(new AbstractSliderButton(cx, y + 25, w, 20,
                     Component.translatable("epickilleffects.config.radius", (int) triggerRadius),
