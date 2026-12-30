@@ -14,72 +14,91 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Detects nearby entity deaths on the client by watching health from
- * one tick to the next. Server-authoritative data only.
- */
 public class DeathWatcher {
-    private static final int MAX_TRACKED = 256;
+private static final class Tracked {
+float health;
+Vec3 lastPos;
+int unseenTicks;
+int attackedTicks;
+ Tracked(float health, Vec3 pos) {
+        this.health = health;
+        this.lastPos = pos;
+    }
+}
 
-    private static final class Tracked {
-        private final String name;
-        float health;
-        int age;
-        Tracked(String name, float health) { this.name = name; this.health = health; }
+private static final Map<UUID, Tracked> TRACKED = new HashMap<>();
+private static int cooldownTicks = 0;
+
+public static void register() {
+    ClientTickEvents.END_CLIENT_TICK.register(DeathWatcher::tick);
+}
+
+private static void tick(Minecraft client) {
+    if (cooldownTicks > 0) cooldownTicks--;
+
+    LocalPlayer player = client.player;
+    if (player == null || client.level == null) {
+        TRACKED.clear();
+        return;
     }
 
-    private static final Map<UUID, Tracked> TRACKED = new HashMap<>();
-    private static int cooldownTicks = 0;
-
-    public static void register() {
-        ClientTickEvents.END_CLIENT_TICK.register(DeathWatcher::tick);
+    if (client.options.keyAttack.isDown() && client.crosshairPickEntity instanceof LivingEntity target && target != player) {
+        Tracked tr = TRACKED.computeIfAbsent(target.getUUID(), id -> new Tracked(target.getHealth(), target.position()));
+        tr.attackedTicks = 80;
     }
 
-    private static void tick(Minecraft client) {
-        if (cooldownTicks > 0) cooldownTicks--;
+    double radiusSq = KillEffectsConfig.triggerRadius * KillEffectsConfig.triggerRadius;
+    Vec3 eye = player.getEyePosition();
 
-        LocalPlayer player = client.player;
-        if (player == null || client.level == null) {
-            if (client.level == null) TRACKED.clear();
-            return;
+    Map<UUID, LivingEntity> visible = new HashMap<>();
+    for (Entity e : client.level.entitiesForRendering()) {
+        if (e instanceof LivingEntity living && living != player) {
+            visible.put(living.getUUID(), living);
         }
+    }
 
-        double radiusSq = KillEffectsConfig.triggerRadius * KillEffectsConfig.triggerRadius;
-        Vec3 eye = player.getEyePosition();
+    for (LivingEntity living : visible.values()) {
+        if (living.position().distanceToSqr(eye) > radiusSq) continue;
 
-        // Age out stale entries (entity died via remove, left range, etc.)
-        Iterator<Map.Entry<UUID, Tracked>> it = TRACKED.entrySet().iterator();
-        while (it.hasNext()) {
-            if (++it.next().getValue().age > 40) it.remove();
-        }
+        UUID id = living.getUUID();
+        Tracked t = TRACKED.get(id);
+        float health = living.getHealth();
+        Vec3 pos = living.position();
 
-        for (Entity e : client.level.entitiesForRendering()) {
-            if (!(e instanceof LivingEntity living) || living == player) continue;
-            if (living.isRemoved()) continue;
-            if (e.position().distanceToSqr(eye) > radiusSq) continue;
+        if (t == null) {
+            TRACKED.put(id, new Tracked(health, pos));
+        } else {
+            boolean diedNormal = (health <= 0.0F || living.isDeadOrDying()) && t.health > 0.0F;
+            boolean teleportedAway = t.attackedTicks > 0 && pos.distanceToSqr(t.lastPos) > 225.0;
 
-            UUID id = living.getUUID();
-            Tracked t = TRACKED.get(id);
-            float health = living.getHealth();
-
-            if (t == null) {
-                if (TRACKED.size() < MAX_TRACKED) {
-                    TRACKED.put(id, new Tracked(living.getName().getString(), health));
-                }
-            } else {
-                if (health <= 0.0F && t.health > 0.0F && cooldownTicks == 0) {
-                    cooldownTicks = 5; // avoid firing for a whole pack dying in one tick
-                    EffectRunner.trigger(living);
-                }
-                t.health = health;
-                t.age = 0;
+            if ((diedNormal || teleportedAway) && cooldownTicks == 0) {
+                cooldownTicks = 4;
+                EffectRunner.triggerAt(t.lastPos);
+                t.attackedTicks = 0;
             }
+            t.health = health;
+            t.lastPos = pos;
+            t.unseenTicks = 0;
         }
-
-        // Stop tracking entities that are gone from the world
-        TRACKED.keySet().removeIf(id -> {
-            Tracked t = TRACKED.get(id);
-            return t != null && t.age > 20;
-        });
     }
+
+    Iterator<Map.Entry<UUID, Tracked>> it = TRACKED.entrySet().iterator();
+    while (it.hasNext()) {
+        Map.Entry<UUID, Tracked> entry = it.next();
+        UUID id = entry.getKey();
+        Tracked t = entry.getValue();
+
+        if (t.attackedTicks > 0) t.attackedTicks--;
+
+        if (!visible.containsKey(id)) {
+            t.unseenTicks++;
+            if (t.unseenTicks == 1 && t.attackedTicks > 0 && t.lastPos.distanceToSqr(eye) <= radiusSq && cooldownTicks == 0) {
+                cooldownTicks = 4;
+                EffectRunner.triggerAt(t.lastPos);
+                t.attackedTicks = 0;
+            }
+            if (t.unseenTicks > 30) it.remove();
+        }
+    }
+}
 }
